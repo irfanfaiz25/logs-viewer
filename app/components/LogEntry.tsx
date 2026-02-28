@@ -2,9 +2,19 @@
 
 import { useState } from "react";
 import { ParsedLog } from "../types/log";
+import {
+  Info,
+  AlertTriangle,
+  AlertCircle,
+  Bug,
+  ChevronRight,
+  Hash,
+  Zap,
+} from "lucide-react";
 
 interface LogEntryProps {
   log: ParsedLog;
+  style?: React.CSSProperties;
 }
 
 const levelConfig = {
@@ -12,62 +22,30 @@ const levelConfig = {
     bg: "bg-blue-500/10",
     border: "border-blue-500/30",
     badge: "bg-blue-500/20 text-blue-300 border-blue-500/30",
-    icon: (
-      <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-        <path
-          fillRule="evenodd"
-          d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z"
-          clipRule="evenodd"
-        />
-      </svg>
-    ),
+    icon: Info,
   },
   warn: {
     bg: "bg-yellow-500/10",
     border: "border-yellow-500/30",
     badge: "bg-yellow-500/20 text-yellow-300 border-yellow-500/30",
-    icon: (
-      <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-        <path
-          fillRule="evenodd"
-          d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z"
-          clipRule="evenodd"
-        />
-      </svg>
-    ),
+    icon: AlertTriangle,
   },
   error: {
     bg: "bg-red-500/10",
     border: "border-red-500/30",
     badge: "bg-red-500/20 text-red-300 border-red-500/30",
-    icon: (
-      <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-        <path
-          fillRule="evenodd"
-          d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
-          clipRule="evenodd"
-        />
-      </svg>
-    ),
+    icon: AlertCircle,
   },
   debug: {
-    bg: "bg-slate-500/10",
-    border: "border-slate-500/30",
-    badge: "bg-slate-500/20 text-slate-300 border-slate-500/30",
-    icon: (
-      <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-        <path
-          fillRule="evenodd"
-          d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-8-3a1 1 0 00-.867.5 1 1 0 11-1.731-1A3 3 0 0113 8a3.001 3.001 0 01-2 2.83V11a1 1 0 11-2 0v-1a1 1 0 011-1 1 1 0 100-2zm0 8a1 1 0 100-2 1 1 0 000 2z"
-          clipRule="evenodd"
-        />
-      </svg>
-    ),
+    bg: "bg-gray-500/10",
+    border: "border-gray-500/30",
+    badge: "bg-gray-500/20 text-gray-300 border-gray-500/30",
+    icon: Bug,
   },
 };
 
 const statusColors = (code?: number) => {
-  if (!code) return "bg-slate-500/20 text-slate-300 border-slate-500/30";
+  if (!code) return "bg-gray-500/20 text-gray-300 border-gray-500/30";
   if (code >= 200 && code < 300)
     return "bg-green-500/20 text-green-300 border-green-500/30";
   if (code >= 300 && code < 400)
@@ -75,17 +53,50 @@ const statusColors = (code?: number) => {
   if (code >= 400 && code < 500)
     return "bg-orange-500/20 text-orange-300 border-orange-500/30";
   if (code >= 500) return "bg-red-500/20 text-red-300 border-red-500/30";
-  return "bg-slate-500/20 text-slate-300 border-slate-500/30";
+  return "bg-gray-500/20 text-gray-300 border-gray-500/30";
 };
 
-export default function LogEntry({ log }: LogEntryProps) {
+export default function LogEntry({ log, style }: LogEntryProps) {
   const [expanded, setExpanded] = useState(false);
   const { entry } = log;
   const config = levelConfig[entry.level];
+  const LevelIcon = config.icon;
+
+  // Extract additional fields that aren't in the standard display
+  const standardFields = new Set([
+    "rawTimestamp",
+    "timestamp",
+    "level",
+    "message",
+    "requestId",
+    "method",
+    "url",
+    "statusCode",
+    "responseTime",
+    "ip",
+    "userAgent",
+    "environment",
+    "service",
+    "platform",
+    "stream",
+    "contentLength",
+  ]);
+
+  const additionalFields = Object.entries(entry)
+    .filter(
+      ([key]) =>
+        !standardFields.has(key) &&
+        entry[key] !== undefined &&
+        entry[key] !== null,
+    )
+    .reduce((acc, [key, value]) => ({ ...acc, [key]: value }), {});
+
+  const hasAdditionalFields = Object.keys(additionalFields).length > 0;
 
   return (
     <div
-      className={`glass glass-hover rounded-xl p-5 mb-3 cursor-pointer border ${config.border} ${config.bg}`}
+      style={style}
+      className={`glass glass-hover rounded-xl p-5 cursor-pointer border ${config.border} ${config.bg}`}
       onClick={() => setExpanded(!expanded)}
     >
       <div className="flex items-start justify-between gap-4">
@@ -95,12 +106,12 @@ export default function LogEntry({ log }: LogEntryProps) {
             <span
               className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold border ${config.badge}`}
             >
-              {config.icon}
+              <LevelIcon className="w-4 h-4" />
               {entry.level.toUpperCase()}
             </span>
 
             {entry.method && (
-              <span className="px-3 py-1 rounded-lg text-xs font-semibold bg-purple-500/20 text-purple-300 border border-purple-500/30">
+              <span className="px-3 py-1 rounded-lg text-xs font-semibold bg-yellow-600/20 text-yellow-300 border border-yellow-600/30">
                 {entry.method}
               </span>
             )}
@@ -114,72 +125,103 @@ export default function LogEntry({ log }: LogEntryProps) {
             )}
 
             {entry.responseTime && (
-              <span className="px-3 py-1 rounded-lg text-xs font-semibold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
-                ⚡ {entry.responseTime}
+              <span className="inline-flex items-center gap-1 px-3 py-1 rounded-lg text-xs font-semibold bg-yellow-500/20 text-yellow-300 border border-yellow-500/30">
+                <Zap className="w-3 h-3" />
+                {entry.responseTime}
               </span>
             )}
 
-            <span className="text-xs text-slate-400 ml-auto">
-              {new Date(entry.timestamp).toLocaleString()}
+            <span className="text-xs text-gray-400 ml-auto">
+              {new Date(entry.timestamp).toLocaleString("en-US", {
+                year: "numeric",
+                month: "2-digit",
+                day: "2-digit",
+                hour: "2-digit",
+                minute: "2-digit",
+                second: "2-digit",
+                hour12: false,
+              })}
             </span>
           </div>
 
           {/* Message */}
-          <p className="font-medium text-slate-100 mb-2">{entry.message}</p>
+          <p className="font-medium text-gray-100 mb-2">{entry.message}</p>
 
           {/* URL */}
           {entry.url && (
-            <p className="text-sm font-mono text-slate-400 truncate bg-slate-800/50 px-3 py-1.5 rounded-lg">
+            <p className="text-sm font-mono text-gray-400 truncate bg-gray-900/50 px-3 py-1.5 rounded-lg">
               {entry.url}
             </p>
           )}
 
           {/* Request ID */}
           {entry.requestId && (
-            <p className="text-xs text-slate-500 mt-2 flex items-center gap-1">
-              <svg
-                className="w-3 h-3"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M7 20l4-16m2 16l4-16M6 9h14M4 15h14"
-                />
-              </svg>
+            <p className="text-xs text-gray-500 mt-2 flex items-center gap-1">
+              <Hash className="w-3 h-3" />
               {entry.requestId}
             </p>
+          )}
+
+          {/* Additional Fields - Display important data */}
+          {hasAdditionalFields && (
+            <div className="mt-3 pt-3 border-t border-gray-700/30">
+              <div className="flex flex-wrap gap-2 text-xs">
+                {Object.entries(additionalFields).map(([key, value]) => {
+                  // Format the value based on type
+                  let displayValue = String(value);
+                  let valueClass = "text-gray-300";
+
+                  // Special formatting for certain fields
+                  if (key === "amount" && typeof value === "number") {
+                    displayValue = value.toLocaleString();
+                    valueClass = "text-green-400 font-semibold";
+                  } else if (key === "status") {
+                    valueClass =
+                      value === "PAID" || value === "SUCCESS"
+                        ? "text-green-400 font-semibold"
+                        : value === "PENDING"
+                          ? "text-yellow-400 font-semibold"
+                          : value === "FAILED"
+                            ? "text-red-400 font-semibold"
+                            : "text-gray-300";
+                  } else if (typeof value === "number") {
+                    displayValue = value.toLocaleString();
+                  } else if (typeof value === "object") {
+                    displayValue = JSON.stringify(value);
+                  }
+
+                  return (
+                    <div
+                      key={key}
+                      className="inline-flex items-center gap-1.5 bg-gray-900/50 px-3 py-1.5 rounded-lg border border-gray-700/30"
+                    >
+                      <span className="text-gray-500 font-medium capitalize">
+                        {key.replace(/_/g, " ")}:
+                      </span>
+                      <span className={`font-mono ${valueClass}`}>
+                        {displayValue}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
           )}
         </div>
 
         {/* Expand Button */}
         <button
-          className="text-slate-400 hover:text-slate-200 transition-transform duration-200"
+          className="text-gray-400 hover:text-gray-200 transition-transform duration-200"
           style={{ transform: expanded ? "rotate(90deg)" : "rotate(0deg)" }}
         >
-          <svg
-            className="w-5 h-5"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M9 5l7 7-7 7"
-            />
-          </svg>
+          <ChevronRight className="w-5 h-5" />
         </button>
       </div>
 
       {/* Expanded JSON */}
       {expanded && (
-        <div className="mt-4 pt-4 border-t border-slate-700/50">
-          <pre className="text-xs bg-slate-900/80 text-slate-200 p-4 rounded-lg overflow-x-auto scrollbar-thin font-mono">
+        <div className="mt-4 pt-4 border-t border-gray-700/50">
+          <pre className="text-xs bg-gray-900/80 text-gray-200 p-4 rounded-lg overflow-x-auto scrollbar-thin font-mono">
             {JSON.stringify(entry, null, 2)}
           </pre>
         </div>

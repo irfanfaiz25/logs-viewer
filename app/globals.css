@@ -1,19 +1,20 @@
 @import "tailwindcss";
 
 :root {
-  --background: #0f172a;
-  --foreground: #f8fafc;
-  --bg-primary: 15 23 42;
-  --bg-secondary: 30 41 59;
-  --bg-tertiary: 51 65 85;
-  --accent-primary: 99 102 241;
-  --accent-secondary: 139 92 246;
+  --background: #1a1a1a;
+  --foreground: #f5f5f5;
+  --bg-primary: 26 26 26;
+  --bg-secondary: 35 35 35;
+  --bg-tertiary: 45 45 45;
+  --accent-gold: 212 175 55;
+  --accent-gold-light: 255 215 0;
+  --accent-gold-dark: 184 134 11;
   --accent-success: 34 197 94;
   --accent-warning: 251 191 36;
   --accent-error: 239 68 68;
-  --text-primary: 248 250 252;
-  --text-secondary: 203 213 225;
-  --text-muted: 148 163 184;
+  --text-primary: 245 245 245;
+  --text-secondary: 200 200 200;
+  --text-muted: 150 150 150;
 }
 
 @theme inline {
@@ -24,7 +25,7 @@
 }
 
 body {
-  background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+  background: linear-gradient(135deg, #1a1a1a 0%, #252525 50%, #1a1a1a 100%);
   background-attachment: fixed;
   color: var(--foreground);
   font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
@@ -33,10 +34,10 @@ body {
 
 /* Glassmorphism utilities */
 .glass {
-  background: rgba(30, 41, 59, 0.7);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(148, 163, 184, 0.1);
+  background: rgba(35, 35, 35, 0.8);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(212, 175, 55, 0.15);
 }
 
 .glass-hover {
@@ -44,20 +45,20 @@ body {
 }
 
 .glass-hover:hover {
-  background: rgba(30, 41, 59, 0.85);
-  border-color: rgba(148, 163, 184, 0.2);
+  background: rgba(45, 45, 45, 0.9);
+  border-color: rgba(212, 175, 55, 0.3);
   transform: translateY(-2px);
   box-shadow:
-    0 20px 25px -5px rgba(0, 0, 0, 0.3),
-    0 0 30px rgba(99, 102, 241, 0.2);
+    0 20px 25px -5px rgba(0, 0, 0, 0.4),
+    0 0 30px rgba(212, 175, 55, 0.15);
 }
 
 .gradient-border {
   position: relative;
   background: linear-gradient(
     135deg,
-    rgba(99, 102, 241, 0.1),
-    rgba(139, 92, 246, 0.1)
+    rgba(212, 175, 55, 0.1),
+    rgba(255, 215, 0, 0.1)
   );
 }
 
@@ -69,8 +70,8 @@ body {
   padding: 1px;
   background: linear-gradient(
     135deg,
-    rgba(99, 102, 241, 0.5),
-    rgba(139, 92, 246, 0.5)
+    rgba(212, 175, 55, 0.5),
+    rgba(255, 215, 0, 0.5)
   );
   -webkit-mask:
     linear-gradient(#fff 0 0) content-box,
@@ -86,10 +87,10 @@ body {
 
 @keyframes glow {
   from {
-    box-shadow: 0 0 20px rgba(99, 102, 241, 0.3);
+    box-shadow: 0 0 20px rgba(212, 175, 55, 0.3);
   }
   to {
-    box-shadow: 0 0 30px rgba(139, 92, 246, 0.5);
+    box-shadow: 0 0 30px rgba(255, 215, 0, 0.4);
   }
 }
 
@@ -100,17 +101,17 @@ body {
 }
 
 .scrollbar-thin::-webkit-scrollbar-track {
-  background: rgba(30, 41, 59, 0.3);
+  background: rgba(35, 35, 35, 0.5);
   border-radius: 4px;
 }
 
 .scrollbar-thin::-webkit-scrollbar-thumb {
-  background: rgba(99, 102, 241, 0.5);
+  background: rgba(212, 175, 55, 0.5);
   border-radius: 4px;
 }
 
 .scrollbar-thin::-webkit-scrollbar-thumb:hover {
-  background: rgba(99, 102, 241, 0.7);
+  background: rgba(212, 175, 55, 0.7);
 }
 
 /* Smooth transitions */
